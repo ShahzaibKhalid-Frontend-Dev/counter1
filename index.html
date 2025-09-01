@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional word counter tool with real-time text analysis, keyword density, and reading time estimation.">
+    <meta name="keywords" content="word counter, character counter, text analysis, reading time, keyword density">
+    <title>WordFlow - Professional Text Analysis Tool</title>
+    <style>
+        /* Combined CSS from all files */
+        :root {
+            /* Light Theme Colors */
+            --color-primary: #6366f1;
+            --color-primary-hover: #5855eb;
+            --color-secondary: #64748b;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+            
+            /* Background Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --bg-sidebar: #ffffff;
+            
+            /* Text Colors */
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --text-inverse: #ffffff;
+            
+            /* Border Colors */
+            --border-primary: #e2e8f0;
+            --border-secondary: #cbd5e1;
+            --border-focus: #6366f1;
+            
+            /* Shadow Colors */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            /* Spacing System */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            
+            /* Typography */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.875rem;
+            
+            /* Layout */
+            --sidebar-width: 280px;
+            --header-height: 72px;
+            --footer-height: 64px;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --bg-sidebar: #1e293b;
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            
+            --border-primary: #334155;
+            --border-secondary: #475569;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-primary);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-inverse);
+        }
+
+        .logo-text {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--space-xs);
+            border-radius: var(--radius-sm);
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .sidebar-toggle:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            padding: var(--space-lg);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-xs);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        .nav-item.active .nav-link {
+            color: var(--color-primary);
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-primary);
+            height: var(--header-height);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-xl);
+            height: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--space-xs);
+            border-radius: var(--radius-sm);
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .mobile-menu-toggle:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        .page-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-primary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .theme-toggle:hover {
+            color: var(--text-primary);
+            border-color: var(--border-secondary);
+            background-color: var(--bg-tertiary);
+        }
+
+        .theme-icon {
+            transition: opacity 0.2s ease;
+        }
+
+        .moon-icon {
+            display: none;
+        }
+
+        [data-theme="dark"] .sun-icon {
+            display: none;
+        }
+
+        [data-theme="dark"] .moon-icon {
+            display: block;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-primary);
+            height: var(--footer-height);
+            transition: background-color 0.3s ease;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-xl);
+            height: 100%;
+        }
+
+        .footer-left p {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .footer-right {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Card Components */
+        .card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-content {
+            padding: var(--space-lg);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* Button Components */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-sm) var(--space-md);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--text-inverse);
+            border-color: var(--color-primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-primary-hover);
+            border-color: var(--color-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border-color: var(--border-primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--border-secondary);
+        }
+
+        /* Text Input Section */
+        .text-input-section {
+            width: 100%;
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 300px;
+            padding: var(--space-lg);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .text-input:focus {
+            border-color: var(--border-focus);
+            background-color: var(--bg-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .text-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        /* Statistics Grid */
+        .stats-section {
+            width: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .stat-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-inverse);
+            flex-shrink: 0;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: var(--space-xs);
+        }
+
+        .stat-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-top: var(--space-sm);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-secondary);
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: var(--shadow-sm);
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--color-primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .toggle-label {
+            font-size: var(--font-size-xs);
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        /* Analysis Section */
+        .analysis-section {
+            width: 100%;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-xl);
+        }
+
+        /* Reading Level */
+        .reading-level {
+            text-align: center;
+        }
+
+        .level-score {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .level-description {
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+            font-weight: 500;
+        }
+
+        .level-details {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        .detail-value {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Keyword Density */
+        .keyword-density {
+            min-height: 200px;
+        }
+
+        .no-keywords {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--text-tertiary);
+            font-style: italic;
+        }
+
+        .keyword-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .keyword-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-sm);
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            transition: background-color 0.2s ease;
+        }
+
+        .keyword-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .keyword-word {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .keyword-stats {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .keyword-count {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            background-color: var(--bg-tertiary);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+        }
+
+        .keyword-density-value {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .keyword-bar {
+            width: 60px;
+            height: 4px;
+            background-color: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .keyword-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), #8b5cf6);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Success/Error States */
+        .success-message,
+        .error-message {
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            margin-top: var(--space-sm);
+            transition: all 0.3s ease;
+        }
+
+        .success-message {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .error-message {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--color-error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Pulse Animation for Real-time Updates */
+        .pulse {
+            animation: pulse 0.3s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Utility Classes */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus Styles */
+        *:focus {
+            outline: 2px solid var(--border-focus);
+            outline-offset: 2px;
+        }
+
+        button:focus,
+        input:focus,
+        textarea:focus {
+            outline: 2px solid var(--border-focus);
+            outline-offset: 2px;
+        }
+
+        /* Smooth Transitions */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Responsive Styles */
+        /* Tablet Styles */
+        @media (max-width: 1024px) {
+            :root {
+                --sidebar-width: 240px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: var(--space-lg);
+            }
+            
+            .header-content {
+                padding: 0 var(--space-lg);
+            }
+            
+            .footer-content {
+                padding: 0 var(--space-lg);
+            }
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-toggle {
+                display: flex;
+            }
+            
+            .sidebar-toggle {
+                display: flex;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-md);
+            }
+            
+            .stat-card {
+                padding: var(--space-md);
+            }
+            
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .stat-value {
+                font-size: var(--font-size-xl);
+            }
+            
+            .content {
+                padding: var(--space-md);
+                gap: var(--space-lg);
+            }
+            
+            .header-content {
+                padding: 0 var(--space-md);
+            }
+            
+            .footer-content {
+                padding: 0 var(--space-md);
+                flex-direction: column;
+                gap: var(--space-sm);
+                text-align: center;
+            }
+            
+            .footer-right {
+                gap: var(--space-md);
+            }
+            
+            .page-title {
+                font-size: var(--font-size-xl);
+            }
+            
+            .text-input {
+                min-height: 250px;
+                padding: var(--space-md);
+            }
+            
+            .card-header {
+                padding: var(--space-md);
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-sm);
+            }
+            
+            .card-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .card-content {
+                padding: var(--space-md);
+            }
+            
+            .level-details {
+                text-align: left;
+            }
+            
+            .keyword-stats {
+                gap: var(--space-sm);
+            }
+            
+            .keyword-bar {
+                width: 40px;
+            }
+        }
+
+        /* Small Mobile Styles */
+        @media (max-width: 480px) {
+            .stats-grid {
+                gap: var(--space-sm);
+            }
+            
+            .stat-card {
+                padding: var(--space-sm);
+                flex-direction: column;
+                text-align: center;
+                gap: var(--space-sm);
+            }
+            
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .stat-value {
+                font-size: var(--font-size-lg);
+            }
+            
+            .content {
+                padding: var(--space-sm);
+                gap: var(--space-md);
+            }
+            
+            .header-content {
+                padding: 0 var(--space-sm);
+            }
+            
+            .footer-content {
+                padding: 0 var(--space-sm);
+            }
+            
+            .text-input {
+                min-height: 200px;
+                padding: var(--space-sm);
+            }
+            
+            .card-header {
+                padding: var(--space-sm);
+            }
+            
+            .card-content {
+                padding: var(--space-sm);
+            }
+            
+            .card-actions {
+                flex-wrap: wrap;
+                gap: var(--space-xs);
+            }
+            
+            .btn {
+                padding: var(--space-xs) var(--space-sm);
+                font-size: var(--font-size-xs);
+            }
+            
+            .page-title {
+                font-size: var(--font-size-lg);
+            }
+            
+            .keyword-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-xs);
+            }
+            
+            .keyword-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        /* Sidebar Overlay for Mobile */
+        @media (max-width: 768px) {
+            .sidebar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            
+            .sidebar-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .sidebar {
+                z-index: 1001;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar,
+            .header,
+            .footer,
+            .card-actions {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .content {
+                padding: 0;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                break-inside: avoid;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .text-input {
+                border: 1px solid #ccc;
+                background: white;
+                color: black;
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-primary: #000000;
+                --border-secondary: #333333;
+                --text-secondary: #000000;
+            }
+            
+            [data-theme="dark"] {
+                --border-primary: #ffffff;
+                --border-secondary: #cccccc;
+                --text-secondary: #ffffff;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Visible for Better Accessibility */
+        @media (prefers-reduced-motion: no-preference) {
+            .btn:focus-visible {
+                transform: translateY(-1px);
+            }
+            
+            .nav-link:focus-visible {
+                transform: translateX(4px);
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">WordFlow</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="9,22 9,12 15,12 15,22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item active">
+                        <a href="#" class="nav-link">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Word Counter</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 极速赛车开奖直播 极速赛车开奖记录 极速赛车开奖结果历史记录 极速赛车开奖官网 极速赛车开奖直播现场 极速赛车开奖号码记录 极速赛车开奖结果记录 极速赛车开奖结果历史记录 极速赛车开奖官网直播 极速赛车开奖结果直播 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Help & Support</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <h1 class="page-title">Word Counter</h1>
+                    </div>
+                    <div class="header-right">
+                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                            <svg class="theme-icon sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+                                <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Text Input Section -->
+                <section class="text-input-section card">
+                    <div class="card-header">
+                        <h2 class="card-title">Enter Your Text</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary" id="clearBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Clear
+                            </button>
+                            <button class="btn btn-primary" id="analyzeBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Analyze
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <textarea class="text-input" id="textInput" placeholder="Start typing or paste your text here to analyze it..." autofocus></textarea>
+                    </div>
+                </section>
+                
+                <!-- Statistics Section -->
+                <section class="stats-section">
+                    <div class="stats-grid" id="statsGrid">
+                        <!-- Word Count -->
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="wordCount">0</div>
+                                <div class="stat-label">Words</div>
+                                <div class="stat-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="wordCountToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="toggle-label">Include common words</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Character Count -->
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17 8c0-2.8-2.2-5-5-5S7 5.2 7 8s2.2 5 5 5 5-2.2 5-5zM12 14c-5 0-9 4-9 9h18c0-5-4-9-9-9z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="charCount">0</div>
+                                <div class="stat-label">Characters</div>
+                                <div class="stat-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="charCountToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="toggle-label">Include spaces</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sentence Count -->
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="sentenceCount">0</div>
+                                <div class="stat-label">Sentences</div>
+                                <div class="stat-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="sentenceCountToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="toggle-label">Include fragments</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Reading Time -->
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="readingTime">0 min</div>
+                                <div class="stat-label">Reading Time</div>
+                                <div class="stat-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="readingTimeToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="toggle-label">Average speed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Analysis Section -->
+                <section class="analysis-section">
+                    <div class="analysis-grid">
+                        <!-- Reading Level -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Reading Level</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="reading-level">
+                                    <div class="level-score" id="readingLevel">-</div>
+                                    <div class="level-description" id="readingDescription">No text to analyze</div>
+                                    <div class="level-details">
+                                        <div class="detail-item">
+                                            <span class="detail-label">Words per sentence</span>
+                                            <span class="detail-value" id="wordsPerSentence">0</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Characters per word</span>
+                                            <span class="detail-value" id="charsPerWord">0</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label">Syllables per word</span>
+                                            <span class="detail-value" id="syllablesPerWord">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Keyword Density -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Keyword Density</h2>
+                            </div>
+                            <div class="card-content">
+                                <div class="keyword-density" id="keywordDensity">
+                                    <div class="no-keywords">No keywords to display</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-left">
+                        <p>&copy; 2023 WordFlow. All rights reserved.</p>
+                    </div>
+                    <div class="footer-right">
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <a href="#" class="footer-link">Terms of Service</a>
+                        <a href="#" class="footer-link">Contact</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Combined JavaScript code
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const textInput = document.getElementById('textInput');
+            const wordCountEl = document.getElementById('wordCount');
+            const charCountEl = document.getElementById('charCount');
+            const sentenceCountEl = document.getElementById('sentenceCount');
+            const readingTimeEl = document.getElementById('readingTime');
+            const readingLevelEl = document.getElementById('readingLevel');
+            const readingDescriptionEl = document.getElementById('readingDescription');
+            const wordsPerSentenceEl = document.getElementById('wordsPerSentence');
+            const charsPerWordEl = document.getElementById('charsPerWord');
+            const syllablesPerWordEl = document.getElementById('syllablesPerWord');
+            const keywordDensityEl = document.getElementById('keywordDensity');
+            const clearBtn = document.getElementById('clearBtn');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            // Toggle switches
+            const wordCountToggle = document.getElementById('wordCountToggle');
+            const charCountToggle = document.getElementById('charCountToggle');
+            const sentenceCountToggle = document.getElementById('sentenceCountToggle');
+            const readingTimeToggle = document.getElementById('readingTimeToggle');
+            
+            // Theme
+            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+            const currentTheme = localStorage.getItem('theme') || (prefersDarkScheme.matches ? 'dark' : 'light');
+            
+            // Set initial theme
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+            
+            // Event Listeners
+            textInput.addEventListener('input', debounce(updateStats, 300));
+            clearBtn.addEventListener('click', clearText);
+            analyzeBtn.addEventListener('click', analyzeText);
+            themeToggle.addEventListener('click', toggleTheme);
+            sidebarToggle.addEventListener('click', toggleSidebar);
+            mobileMenuToggle.addEventListener('click', openSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+            
+            // Toggle switch event listeners
+            wordCountToggle.addEventListener('change', updateStats);
+            charCountToggle.addEventListener('change', updateStats);
+            sentenceCountToggle.addEventListener('change', updateStats);
+            readingTimeToggle.addEventListener('change', updateStats);
+            
+            // Initialize stats
+            updateStats();
+            
+            // Functions
+            function updateStats() {
+                const text = textInput.value.trim();
+                
+                // Word count
+                const words = text ? text.split(/\s+/).filter(word => word.length > 0) : [];
+                const wordCount = words.length;
+                wordCountEl.textContent = formatNumber(wordCount);
+                
+                // Character count
+                const includeSpaces = charCountToggle.checked;
+                const charCount = includeSpaces ? text.length : text.replace(/\s/g, '').length;
+                charCountEl.textContent = formatNumber(charCount);
+                
+                // Sentence count
+                const includeFragments = sentenceCountToggle.checked;
+                let sentences = text ? text.split(/[.!?]+/).filter(s => s.trim().length > 0) : [];
+                if (!includeFragments && text && !/[.!?]$/.test(text)) {
+                    sentences = sentences.slice(0, -1);
+                }
+                const sentenceCount = sentences.length;
+                sentenceCountEl.textContent = formatNumber(sentenceCount);
+                
+                // Reading time
+                const wordsPerMinute = readingTimeToggle.checked ? 225 : 200; // Average vs slow reading speed
+                const readingTime = wordCount > 0 ? Math.max(1, Math.ceil(wordCount / wordsPerMinute)) : 0;
+                readingTimeEl.textContent = `${readingTime} min`;
+                
+                // Reading level and other metrics
+                if (wordCount > 0 && sentenceCount > 0) {
+                    const wordsPerSentence = wordCount / sentenceCount;
+                    const charsPerWord = charCount / wordCount;
+                    const syllablesPerWord = calculateAverageSyllables(words);
+                    
+                    wordsPerSentenceEl.textContent = wordsPerSentence.toFixed(1);
+                    charsPerWordEl.textContent = charsPerWord.toFixed(1);
+                    syllablesPerWordEl.textContent = syllablesPerWord.toFixed(1);
+                    
+                    // Calculate Flesch-Kincaid Reading Ease
+                    const readingEase = calculateReadingEase(wordsPerSentence, syllablesPerWord);
+                    const gradeLevel = calculateGradeLevel(wordsPerSentence, syllablesPerWord);
+                    
+                    readingLevelEl.textContent = `Grade ${gradeLevel}`;
+                    readingDescriptionEl.textContent = getReadingLevelDescription(readingEase);
+                } else {
+                    wordsPerSentenceEl.textContent = '0';
+                    charsPerWordEl.textContent = '0';
+                    syllablesPerWordEl.textContent = '0';
+                    readingLevelEl.textContent = '-';
+                    readingDescriptionEl.textContent = 'No text to analyze';
+                }
+                
+                // Keyword density
+                updateKeywordDensity(words);
+            }
+            
+            function calculateAverageSyllables(words) {
+                if (words.length === 0) return 0;
+                
+                let totalSyllables = 0;
+                for (const word of words) {
+                    totalSyllables += countSyllables(word);
+                }
+                
+                return totalSyllables / words.length;
+            }
+            
+            function countSyllables(word) {
+                word = word.toLowerCase();
+                if (word.length <= 3) return 1;
+                
+                word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+                word = word.replace(/^y/, '');
+                
+                const syllables = word.match(/[aeiouy]{1,2}/g);
+                return syllables ? syllables.length : 1;
+            }
+            
+            function calculateReadingEase(wordsPerSentence, syllablesPerWord) {
+                return 206.835 - (1.015 * wordsPerSentence) - (84.6 * syllablesPerWord);
+            }
+            
+            function calculateGradeLevel(wordsPerSentence, syllablesPerWord) {
+                return Math.round(0.39 * wordsPerSentence + 11.8 * syllablesPerWord - 15.59);
+            }
+            
+            function getReadingLevelDescription(readingEase) {
+                if (readingEase >= 90) return 'Very Easy';
+                if (readingEase >= 80) return 'Easy';
+                if (readingEase >= 70) return 'Fairly Easy';
+                if (readingEase >= 60) return 'Standard';
+                if (readingEase >= 50) return 'Fairly Difficult';
+                if (readingEase >= 30) return 'Difficult';
+                return 'Very Difficult';
+            }
+            
+            function updateKeywordDensity(words) {
+                if (words.length === 0) {
+                    keywordDensityEl.innerHTML = '<div class="no-keywords">No keywords to display</div>';
+                    return;
+                }
+                
+                // Filter out common words and short words
+                const commonWords = new Set(['the', 'and', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'by', 'with', 'is', 'are', 'was', 'were', 'this', 'that', 'these', 'those', 'it', 'its', 'be', 'been', 'have', 'has', 'had', 'i', 'you', 'he', 'she', 'we', 'they', 'my', 'your', 'his', 'her', 'our', 'their']);
+                
+                const wordFreq = {};
+                for (const word of words) {
+                    const cleanWord = word.toLowerCase().replace(/[^a-z]/g, '');
+                    if (cleanWord.length > 2 && !commonWords.has(cleanWord)) {
+                        wordFreq[cleanWord] = (wordFreq[cleanWord] || 0) + 1;
+                    }
+                }
+                
+                // Convert to array and sort by frequency
+                const keywords = Object.entries(wordFreq)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10); // Top 10 keywords
+                
+                if (keywords.length === 0) {
+                    keywordDensityEl.innerHTML = '<div class="no-keywords">No significant keywords found</div>';
+                    return;
+                }
+                
+                // Calculate max frequency for percentage
+                const maxFreq = keywords[0][1];
+                
+                // Create keyword list HTML
+                let html = '<div class="keyword-list">';
+                for (const [word, count] of keywords) {
+                    const percentage = ((count / words.length) * 100).toFixed(1);
+                    const barWidth = (count / maxFreq) * 100;
+                    
+                    html += `
+                        <div class="keyword-item">
+                            <span class="keyword-word">${word}</span>
+                            <div class="keyword-stats">
+                                <span class="keyword-count">${count}</span>
+                                <span class="keyword-density-value">${percentage}%</span>
+                                <div class="keyword-bar">
+                                    <div class="keyword-bar-fill" style="width: ${barWidth}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                
+                keywordDensityEl.innerHTML = html;
+            }
+            
+            function analyzeText() {
+                // Add pulse animation to stats cards
+                const statCards = document.querySelectorAll('.stat-card');
+                statCards.forEach(card => {
+                    card.classList.add('pulse');
+                    setTimeout(() => card.classList.remove('pulse'), 300);
+                });
+                
+                updateStats();
+            }
+            
+            function clearText() {
+                textInput.value = '';
+                updateStats();
+                textInput.focus();
+            }
+            
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            }
+            
+            function toggleSidebar() {
+                sidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('active');
+            }
+            
+            function openSidebar() {
+                sidebar.classList.add('open');
+                sidebarOverlay.classList.add('active');
+            }
+            
+            function closeSidebar() {
+                sidebar.classList.remove('open');
+                sidebarOverlay.classList.remove('active');
+            }
+            
+            function formatNumber(num) {
+                return new Intl.NumberFormat().format(num);
+            }
+            
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('open');
+                    sidebarOverlay.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
